@@ -1,0 +1,36 @@
+# AI-Nexus System Design
+
+## User Flow
+
+User
+ ↓
+Frontend
+ ↓
+FastAPI Backend
+ ↓
+Task Analyzer
+ ↓
+Token Estimator
+ ↓
+AI Recommendation
+ ↓
+Prompt Optimizer
+ ↓
+JSON Response
+
+## Modules
+
+1. Task Analyzer
+2. Token Estimator
+3. AI Recommendation Engine
+4. Prompt Strategy Engine
+5. Prompt Optimizer
+6. Workflow Generator
+
+## Future Features
+
+- Multi-AI Comparison
+- Cost Estimation
+- Prompt History
+- AI Benchmarking
+- Team Dashboard

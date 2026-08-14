@@ -1,0 +1,216 @@
+import { useState } from 'react'
+import './App.css'
+
+const API_URL = 'http://localhost:8000'
+
+function App() {
+  const [provider, setProvider] = useState('openai')
+  const [model, setModel] = useState('gpt-4o-mini')
+  const [prompt, setPrompt] = useState('')
+  const [result, setResult] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const executePrompt = async () => {
+    if (!prompt.trim()) {
+      setError('Please enter a prompt.')
+      return
+    }
+
+    setLoading(true)
+    setError('')
+    setResult(null)
+
+    try {
+      const response = await fetch(`${API_URL}/execution/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          provider,
+          model,
+          prompt,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || data.error_message || 'Execution request failed.',
+        )
+      }
+
+      setResult(data)
+    } catch (err) {
+      setError(err.message || 'Unable to connect to AI Nexus backend.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="app">
+      <header className="header">
+        <div>
+          <p className="eyebrow">AI EXECUTION PLATFORM</p>
+          <h1>AI Nexus</h1>
+          <p className="subtitle">
+            Execute prompts and analyze AI execution metrics.
+          </p>
+        </div>
+
+        <div className="status-badge">
+          <span className="status-dot" />
+          Backend Ready
+        </div>
+      </header>
+
+      <main className="main-content">
+        <section className="card execution-card">
+          <div className="section-heading">
+            <div>
+              <p className="section-label">01</p>
+              <h2>Execute Prompt</h2>
+            </div>
+          </div>
+
+          <div className="form-grid">
+            <label>
+              <span>Provider</span>
+              <select
+                value={provider}
+                onChange={(event) => setProvider(event.target.value)}
+              >
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic</option>
+                <option value="google">Google AI</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Model</span>
+              <input
+                type="text"
+                value={model}
+                onChange={(event) => setModel(event.target.value)}
+                placeholder="Enter model name"
+              />
+            </label>
+          </div>
+
+          <label className="prompt-field">
+            <span>Prompt</span>
+            <textarea
+              value={prompt}
+              onChange={(event) => setPrompt(event.target.value)}
+              placeholder="Enter the prompt you want AI Nexus to execute..."
+              rows={8}
+            />
+          </label>
+
+          <div className="action-row">
+            <button
+              type="button"
+              onClick={executePrompt}
+              disabled={loading}
+            >
+              {loading ? 'Executing...' : 'Execute AI'}
+            </button>
+
+            {error && <p className="error-message">{error}</p>}
+          </div>
+        </section>
+
+        <section className="card metrics-card">
+          <div className="section-heading">
+            <div>
+              <p className="section-label">02</p>
+              <h2>Execution Metrics</h2>
+            </div>
+
+            {result && (
+              <span className={`result-status ${result.status}`}>
+                {result.status}
+              </span>
+            )}
+          </div>
+
+          <div className="metrics-grid">
+            <Metric
+              label="Input Tokens"
+              value={result?.input_tokens ?? '—'}
+            />
+            <Metric
+              label="Output Tokens"
+              value={result?.output_tokens ?? '—'}
+            />
+            <Metric
+              label="Total Tokens"
+              value={result?.total_tokens ?? '—'}
+            />
+            <Metric
+              label="Estimated Cost"
+              value={
+                result ? `$${Number(result.estimated_cost).toFixed(6)}` : '—'
+              }
+            />
+            <Metric
+              label="Execution Time"
+              value={
+                result ? `${Number(result.execution_time_ms).toFixed(2)} ms` : '—'
+              }
+            />
+            <Metric
+              label="Model"
+              value={result?.model ?? '—'}
+            />
+          </div>
+        </section>
+
+        <section className="card response-card">
+          <div className="section-heading">
+            <div>
+              <p className="section-label">03</p>
+              <h2>AI Response</h2>
+            </div>
+          </div>
+
+          <div className="response-box">
+            {result?.response ? (
+              <p>{result.response}</p>
+            ) : (
+              <p className="placeholder">
+                The AI response will appear here after execution.
+              </p>
+            )}
+          </div>
+
+          {result?.error_message && (
+            <div className="backend-error">
+              <strong>{result.error_type || 'Execution Error'}</strong>
+              <p>{result.error_message}</p>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer>
+        <span>AI Nexus</span>
+        <span>Prompt Intelligence &amp; Execution Metrics</span>
+      </footer>
+    </div>
+  )
+}
+
+function Metric({ label, value }) {
+  return (
+    <div className="metric">
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
+  )
+}
+
+export default App
