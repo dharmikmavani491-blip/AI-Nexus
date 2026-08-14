@@ -1,42 +1,58 @@
-from sentence_transformers import SentenceTransformer
+import hashlib
+import math
 
 
-MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-
-# Model is loaded lazily.
-# This prevents application imports and pytest collection
-# from requiring an immediate Hugging Face network request.
-
-_model = None
-
-
-def _get_model():
-    """
-    Load the embedding model only when it is actually needed.
-    """
-    global _model
-
-    if _model is None:
-        _model = SentenceTransformer(MODEL_NAME)
-
-    return _model
+EMBEDDING_DIMENSION = 128
 
 
 def create_embedding(text: str):
     """
-    Convert text into a vector embedding.
+    Create a lightweight deterministic embedding vector.
+
+    This avoids loading PyTorch, CUDA, or a Transformer model,
+    making the AI Nexus backend suitable for low-memory deployment.
     """
-    model = _get_model()
+    if not isinstance(text, str):
+        text = str(text)
 
-    embedding = model.encode(text)
+    vector = [0.0] * EMBEDDING_DIMENSION
 
-    return embedding.tolist()
+    words = text.lower().split()
+
+    if not words:
+        return vector
+
+    for word in words:
+        digest = hashlib.sha256(word.encode("utf-8")).digest()
+
+        for i in range(0, len(digest), 4):
+            value = int.from_bytes(
+                digest[i:i + 4],
+                byteorder="big",
+                signed=False,
+            )
+
+            index = value % EMBEDDING_DIMENSION
+
+            sign = 1.0 if (value % 2 == 0) else -1.0
+
+            vector[index] += sign
+
+    magnitude = math.sqrt(
+        sum(value * value for value in vector)
+    )
+
+    if magnitude > 0:
+        vector = [
+            value / magnitude
+            for value in vector
+        ]
+
+    return vector
 
 
 def embedding_dimension():
     """
     Return embedding vector size.
     """
-    model = _get_model()
-
-    return model.get_sentence_embedding_dimension()
+    return EMBEDDING_DIMENSION
