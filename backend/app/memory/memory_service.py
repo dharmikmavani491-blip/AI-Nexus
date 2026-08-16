@@ -16,25 +16,25 @@ def save_memory(data):
 
     try:
         memory = PromptMemory(
-            original_prompt=data["original_prompt"],
-            optimized_prompt=data["optimized_prompt"],
-            category=data["category"],
-            model_used=data["model_used"],
-            response=data.get("response"),
+            original_prompt=data.original_prompt,
+            optimized_prompt=data.optimized_prompt,
+            category=data.category,
+            model_used=data.model_used,
+            response=data.response,
 
-            tokens_before=data["tokens_before"],
-            tokens_after=data["tokens_after"],
+            tokens_before=data.tokens_before,
+            tokens_after=data.tokens_after,
 
-            quality_score=data["quality_score"],
+            quality_score=data.quality_score,
 
-            provider=data.get("provider"),
-            input_tokens=data.get("input_tokens"),
-            output_tokens=data.get("output_tokens"),
-            total_tokens=data.get("total_tokens"),
+            provider=data.provider,
+            input_tokens=data.input_tokens,
+            output_tokens=data.output_tokens,
+            total_tokens=data.total_tokens,
 
-            execution_status=data.get("execution_status"),
-            execution_cost=data.get("execution_cost"),
-            execution_time_ms=data.get("execution_time_ms"),
+            execution_status=data.execution_status,
+            execution_cost=data.execution_cost,
+            execution_time_ms=data.execution_time_ms,
         )
 
         db.add(memory)
@@ -45,9 +45,6 @@ def save_memory(data):
 
     finally:
         db.close()
-
-
-
 
 
 def get_memory(memory_id: int | None = None):
